@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 0
+    path: Assets/SampleScene.unity
+    guid: 2cda990e2423bbf4892e6590ba056729
+  - enabled: 1
+    path: Assets/MyGame/Sence/MainMenu.unity
+    guid: 11e2835736d49b741a5e920221544ec0
+  - enabled: 1
+    path: Assets/MyGame/Sence/Way1.unity
+    guid: a768e816658dd4da5a16e5776a637e62
+  - enabled: 1
+    path: Assets/MyGame/Sence/Way3.unity
+    guid: 699d6660bc0e37747bc584bf05bc2c3b
+  - enabled: 1
+    path: Assets/MyGame/Sence/Way2.unity
+    guid: f27ca74701d3dc447be661a68cd4378b
+  - enabled: 1
+    path: Assets/MyGame/Sence/GamePlay1.unity
+    guid: d6138edff28173c4b8a4dbbe9270555b
+  - enabled: 1
+    path: Assets/MyGame/Sence/Way4.unity
+    guid: 1076cd2443247de4e8dce3f673e8f353
+  - enabled: 1
+    path: Assets/MyGame/Sence/GamePlay2.unity
+    guid: 8fdaee333093c014a9e4001d1a89f2e5
+  - enabled: 1
+    path: Assets/MyGame/Sence/Way5.unity
+    guid: 5e4d2983621a6364099545dacfcd2eff
+  - enabled: 1
+    path: Assets/MyGame/Sence/GamePlay3.unity
+    guid: 7818047aa7ccf9648a30a5ebc63936fa
+  - enabled: 1
+    path: Assets/MyGame/Sence/WayWin.unity
+    guid: 25723162d6ea1524c8a2e67012e364a1
+  m_configObjects: {}

@@ -1,0 +1,21 @@
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Builds]/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[MemoryCaptures]/
+
+# Visual Studio / Rider generated files
+.vs/
+.vsconfig
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.polytools
+*.apk
+*.unitypackage
