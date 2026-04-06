@@ -2,14 +2,13 @@
 using UnityEngine.Networking;
 using System.Collections;
 using System;
-using System.Text; // สำหรับ Encoding
+using System.Text; 
 
 public class ScoreSubmitter : MonoBehaviour
 {
     [Header("Settings")]
     public string vercelUrl = "https://godfall-server.vercel.app/api/score";
 
-    // รหัสลับต้องตรงกับใน server.js และหน้าเว็บ
     private string SECRET_KEY = "KuyKuMaiBok";
 
     private string GetPlayerGuid()
@@ -30,25 +29,21 @@ public class ScoreSubmitter : MonoBehaviour
 
     IEnumerator PostScoreRoutine(string name, float time)
     {
-        // 1. สร้าง Object ข้อมูลให้ตรงกับ Schema ใน Server
         ScoreData data = new ScoreData();
         data.player_id = GetPlayerGuid();
         data.player_name = name;
         data.elapsed_time = time;
 
-        // 2. แปลงเป็น JSON String
         string json = JsonUtility.ToJson(data);
         byte[] bodyRaw = Encoding.UTF8.GetBytes(json);
 
-        // 3. เตรียมคำขอ (UnityWebRequest)
         using (UnityWebRequest www = new UnityWebRequest(vercelUrl, "POST"))
         {
             www.uploadHandler = new UploadHandlerRaw(bodyRaw);
             www.downloadHandler = new DownloadHandlerBuffer();
 
-            // 4. ใส่ Headers (สำคัญมาก!)
             www.SetRequestHeader("Content-Type", "application/json");
-            www.SetRequestHeader("x-api-key", SECRET_KEY); // ส่งกุญแจลับไปยืนยันตัวตน
+            www.SetRequestHeader("x-api-key", SECRET_KEY); 
 
             www.timeout = 10;
 
@@ -64,8 +59,6 @@ public class ScoreSubmitter : MonoBehaviour
             }
         }
     }
-
-    // Class สำหรับช่วยแปลงเป็น JSON
     [Serializable]
     public class ScoreData
     {

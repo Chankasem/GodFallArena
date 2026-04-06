@@ -1,5 +1,5 @@
 ﻿using UnityEngine;
-using UnityEngine.UI; // ต้องมีตัวนี้เพื่อจัดการ Image
+using UnityEngine.UI; 
 using System.Collections.Generic;
 
 public class HealthDisplay : MonoBehaviour
@@ -10,7 +10,6 @@ public class HealthDisplay : MonoBehaviour
 
     void Start()
     {
-        // สร้างหัวใจรอไว้เท่ากับเลือดสูงสุดตอนเริ่มเกม
         for (int i = 0; i < playerHealth.maxHealth; i++)
         {
             GameObject newHeart = Instantiate(heartPrefab, transform);
@@ -28,12 +27,11 @@ public class HealthDisplay : MonoBehaviour
         {
             if (i < playerHealth.GetCurrentHealth())
             {
-                // เลือดที่เหลืออยู่ = สีปกติ (ขาว/แดง)
                 heartImages[i].color = Color.white;
             }
             else
             {
-                // เลือดที่เสียไป = สีดำจางๆ หรือโปร่งใส
+
                 heartImages[i].color = new Color(0, 0, 0, 1f);
             }
         }

@@ -34,7 +34,7 @@ public class PlayerController : MonoBehaviour
     public AudioClip attackSound; 
     private AudioSource audioSource;
     public AudioClip hurtSound;
-    public AudioMixerGroup sfxGroup; // เพิ่มช่องให้ลากกลุ่ม SFX มาใส่ใน Inspector
+    public AudioMixerGroup sfxGroup; 
 
     private CapsuleCollider2D playerCollider;
     private Vector2 originalColliderSize;
@@ -47,7 +47,6 @@ public class PlayerController : MonoBehaviour
 
 
 
-    // ตรวจสอบว่าอยู่ใน State โจมตีหรือไม่ (ต้องตั้ง Tag "Attack" ใน Animator ท่าตี)
     private bool IsAttacking => anim.GetCurrentAnimatorStateInfo(0).IsTag("Attack");
 
     void Start()
@@ -63,7 +62,6 @@ public class PlayerController : MonoBehaviour
             audioSource = gameObject.AddComponent<AudioSource>();
         }
 
-        // เชื่อมต่อ Output เข้ากับ Mixer Group ที่เราลากมาใส่
         if (sfxGroup != null)
         {
             audioSource.outputAudioMixerGroup = sfxGroup;
@@ -92,7 +90,6 @@ public class PlayerController : MonoBehaviour
         if (anim.GetCurrentAnimatorStateInfo(0).IsName("Die_Player")) return;
         if (GetComponent<PlayerHealth>().isDead) return;
 
-        // เช็คความปลอดภัย: ถ้า Dictionary ยังไม่พร้อม ให้ข้ามการทำงาน Input ไปก่อน
         if (KeyBindManager.Keys == null || KeyBindManager.Keys.Count == 0) return;
 
         if (!IsAttacking) anim.SetBool("isGrounded", isGrounded);
@@ -111,13 +108,11 @@ public class PlayerController : MonoBehaviour
 
     bool GetKeyDown(string actionName)
     {
-        // ถ้า Dictionary มีข้อมูล ให้ใช้จาก Dictionary (เร็ว)
         if (KeyBindManager.Keys != null && KeyBindManager.Keys.ContainsKey(actionName))
         {
             return Input.GetKeyDown(KeyBindManager.Keys[actionName]);
         }
 
-        // ถ้าไม่มี Dictionary (Manager ไม่รัน) ให้โหลดตรงจาก PlayerPrefs (ช้ากว่านิดหน่อยแต่ไม่ Error)
         string savedKey = PlayerPrefs.GetString(actionName, "");
         if (!string.IsNullOrEmpty(savedKey))
         {
@@ -135,14 +130,12 @@ public class PlayerController : MonoBehaviour
 
         float speedMultiplier = IsAttacking ? 0.3f : 1.0f;
 
-        // แก้ไขบรรทัดนี้: เปลี่ยนจาก Input.GetKey(KeyCode.LeftShift) เป็น GetKey("Sprint")
         bool isRunning = GetKey("Sprint") && !isSitting && isGrounded;
 
         float currentSpeed = isSitting ? crouchSpeed : (isRunning ? runSpeed : walkSpeed);
 
         rb.velocity = new Vector2(moveX * currentSpeed * speedMultiplier, rb.velocity.y);
 
-        // ปรับ Animation Speed: ถ้าวิ่งให้คูณ 2 (หรือตามความเหมาะสมของท่าวิ่ง)
         anim.SetFloat("Speed", IsAttacking ? 0 : Mathf.Abs(moveX) * (isRunning ? 2f : 1f));
 
         if (moveX != 0 && !IsAttacking)
@@ -151,7 +144,6 @@ public class PlayerController : MonoBehaviour
 
     void HandleJump()
     {
-        // ใช้ฟังก์ชัน GetKeyDown ที่สร้างไว้ด้านบน
         if (GetKeyDown("Jump") && isGrounded && !isSitting && !isRolling && !IsAttacking)
         {
             rb.velocity = new Vector2(rb.velocity.x, 0);
@@ -191,27 +183,23 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-// เรียกผ่าน Animation Event
+
     public void HitEnemy()
     {
-        // ตรวจสอบศัตรูทั้งหมดในระยะโจมตี
         Collider2D[] hitEnemies = Physics2D.OverlapCircleAll(attackPoint.position, attackRange, enemyLayers);
         
         foreach (Collider2D enemy in hitEnemies)
         {
-            // 1. ตีศัตรูทั่วไป
             if (enemy.GetComponent<EnemyController>() != null)
             {
                 enemy.GetComponent<EnemyController>().TakeDamage(10f);
             }
 
-            // 2. ตีบอสหลัก (BossController)
             if (enemy.GetComponent<BossController>() != null)
             {
                 enemy.GetComponent<BossController>().TakeDamage(10f);
             }
 
-            // 3. ตีมินิบอส (Mino_Boss) <-- เพิ่มส่วนนี้เข้าไป
             if (enemy.GetComponent<Mino_Boss>() != null)
             {
                 enemy.GetComponent<Mino_Boss>().TakeDamage(10f);
@@ -272,7 +260,6 @@ public class PlayerController : MonoBehaviour
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(attackPoint ? attackPoint.position : transform.position, attackRange);
     }
-    // เพิ่มฟังก์ชันนี้ไว้ใน PlayerController.cs
     public void PlayHurtSound()
     {
         if (hurtSound != null && audioSource != null)
@@ -301,7 +288,6 @@ public class PlayerController : MonoBehaviour
     {
         if (pauseManager != null)
         {
-            // เรียกฟังก์ชัน Pause จากสคริปต์ PauseManager ที่เราสร้างไว้
             pauseManager.Pause();
         }
         else

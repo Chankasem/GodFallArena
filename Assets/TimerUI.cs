@@ -12,11 +12,8 @@ public class TimerDisplay : MonoBehaviour
 
     void Update()
     {
-        // ตรวจสอบว่ามี GameTimer อยู่ในฉากไหม
         if (GameTimer.instance != null)
         {
-            // เรียกใช้ GetFormattedTime() ที่เราเขียนไว้
-            // ข้อความจะอัปเดตทุกเฟรม แม้เกมจะหยุดเวลา (Pause) อยู่ก็ตาม
             timeText.text = GameTimer.instance.GetFormattedTime();
         }
     }

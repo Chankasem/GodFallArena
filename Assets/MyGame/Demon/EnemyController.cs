@@ -52,11 +52,9 @@ public class EnemyController : MonoBehaviour
 
         if (dist <= attackRange)
         {
-            // หยุดเดินเมื่อถึงระยะตบ
             rb.velocity = new Vector2(0, rb.velocity.y);
             anim.SetFloat("Speed", 0);
 
-            // เช็ค Cooldown: เวลาปัจจุบัน - เวลาที่ตีล่าสุด ต้องมากกว่า Cooldown ที่ตั้งไว้
             if (Time.time >= lastAttackTime + attackCooldown)
             {
                 AttackPlayer();
@@ -78,11 +76,11 @@ public class EnemyController : MonoBehaviour
 
     void AttackPlayer()
     {
-        lastAttackTime = Time.time; // อัปเดตเวลาที่ตีล่าสุดทันที!
+        lastAttackTime = Time.time;
         anim.SetTrigger("Attack");
     }
 
-    public void DealDamageToPlayer() // เรียกจาก Animation Event ของ Demon
+    public void DealDamageToPlayer() 
     {
         if (Vector2.Distance(transform.position, player.position) <= attackRange)
         {

@@ -9,18 +9,16 @@ public class MenuController : MonoBehaviour
     public Slider volumeSlider;
 
     [Header("Timer Setup")]
-    public GameObject timerPrefab; // ลาก Prefab ที่ใส่สคริปต์ GameTimer มาใส่ที่นี่
+    public GameObject timerPrefab; 
 
     public void StartGame()
     {
         GameTimer timerScript = null;
 
-        // 1. ตรวจสอบว่ามี GameTimer อยู่ในฉากหรือยัง
         if (GameTimer.instance == null)
         {
             if (timerPrefab != null)
             {
-                // สร้างขึ้นมาและเก็บค่าไว้ในตัวแปรชั่วคราว
                 GameObject go = Instantiate(timerPrefab);
                 timerScript = go.GetComponent<GameTimer>();
             }
@@ -30,7 +28,6 @@ public class MenuController : MonoBehaviour
             timerScript = GameTimer.instance;
         }
 
-        // 2. สั่งเริ่มจับเวลาจากตัวแปรที่เราเพิ่งได้มา (ไม่ต้องรอ Singleton)
         if (timerScript != null)
         {
             timerScript.StartTimer();
@@ -41,7 +38,6 @@ public class MenuController : MonoBehaviour
             Debug.LogError("ไม่พบสคริปต์ GameTimer ใน Prefab! กรุณาเช็คการลากใส่ช่อง Timer Prefab");
         }
 
-        // 3. โหลดฉาก
         SceneManager.LoadScene(gameSceneName);
     }
 

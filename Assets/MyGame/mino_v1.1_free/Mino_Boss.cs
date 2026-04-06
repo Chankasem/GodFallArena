@@ -4,7 +4,7 @@ using System.Collections;
 public class Mino_Boss : MonoBehaviour
 {
     [Header("Visual Effects (VFX)")]
-    public ParticleSystem hitEffect;      // เอฟเฟกต์ตอนโดนตีและระเบิดตอนตาย
+    public ParticleSystem hitEffect;     
     public Color hitColor = Color.white;  
     public float flashDuration = 0.1f;    
     private SpriteRenderer sprite;
@@ -61,27 +61,23 @@ public class Mino_Boss : MonoBehaviour
 
     void Update()
     {
-        // 1. ถ้าตาย หรือกำลังโดน Knockback ให้หยุดคำนวณทุกอย่าง
         if (isDead || player == null || isKnockback) return;
 
-        // 2. ถ้ากำลังโจมตี ให้หยุดนิ่งและไม่ทำบรรทัดต่อๆ ไป
         if (isAttacking)
         {
-            rb.velocity = new Vector2(0, rb.velocity.y); // ล็อกความเร็วแกน X เป็น 0
+            rb.velocity = new Vector2(0, rb.velocity.y); 
             return;
         }
 
-        // 3. คำนวณระยะห่าง
         float distance = Vector2.Distance(transform.position, player.position);
 
-        // 4. เช็คตามลำดับความสำคัญ (ตี -> เดิน -> อยู่เฉยๆ)
         if (distance <= attackRange)
         {
             StartCoroutine(PerformAttack());
         }
         else if (distance <= detectionRange)
         {
-            MoveTowardsPlayer(); // จะเดินก็ต่อเมื่อไม่อยู่ในระยะตี และไม่ได้กำลังตี
+            MoveTowardsPlayer();
         }
         else
         {
@@ -89,24 +85,22 @@ public class Mino_Boss : MonoBehaviour
         }
     }
 
-    // --- ระบบรับดาเมจ (ไม่มี TakeHit Animation) ---
     public void TakeDamage(float amount)
     {
         if (isDead || isInvincible) return;
 
         health -= amount;
         
-        // 1. เล่นเอฟเฟกต์ Particle
+
         if (hitEffect != null) hitEffect.Play();
         
-        // 2. เล่นเสียงโดนตี
+
         if (bossHurtSound != null) audioSource.PlayOneShot(bossHurtSound);
 
-        // 3. กระพริบสี (Visual Feedback สำคัญมากเมื่อไม่มี Animation)
+
         StopCoroutine("FlashColorRoutine");
         StartCoroutine(FlashColorRoutine());
 
-        // 4. แรงกระแทกถอยหลัง
         ApplyKnockback();
 
         if (health <= 0)
@@ -115,7 +109,6 @@ public class Mino_Boss : MonoBehaviour
         }
         else
         {
-            // อมตะชั่วคราวเพื่อป้องกันดาเมจซ้อน
             StartCoroutine(BecomeInvincible());
         }
     }
@@ -143,13 +136,13 @@ public class Mino_Boss : MonoBehaviour
         isKnockback = true;
         Vector2 dir = (transform.position - player.position).normalized;
         rb.velocity = Vector2.zero;
-        // ผลักออกไปด้านหลังเล็กน้อย
+
         rb.AddForce(new Vector2(dir.x * knockbackForce, 0.5f), ForceMode2D.Impulse);
         Invoke("StopKnockback", 0.15f);
     }
     void StopKnockback() => isKnockback = false;
 
-    // --- ระบบโจมตี ---
+
     IEnumerator PerformAttack()
     {
         isAttacking = true;
@@ -172,7 +165,6 @@ public class Mino_Boss : MonoBehaviour
         }
     }
 
-    // --- การเคลื่อนที่ ---
     void MoveTowardsPlayer()
     {
         if (anim != null) anim.SetBool("isWalking", true);
@@ -187,25 +179,22 @@ public class Mino_Boss : MonoBehaviour
         rb.velocity = new Vector2(0, rb.velocity.y);
     }
 
-    // --- ระบบตาย (VFX ระเบิดหายไป) ---
+
     void Die()
     {
         if (isDead) return;
         isDead = true;
 
-        // --- ส่วนที่เพิ่มเข้ามา: ปิด Barrier ทันทีที่บอสตาย ---
         if (bossBarrier != null)
         {
             bossBarrier.SetActive(false);
         }
-        // ------------------------------------------
 
         if (bossDieSound != null) audioSource.PlayOneShot(bossDieSound);
 
         rb.velocity = Vector2.zero;
         rb.bodyType = RigidbodyType2D.Static;
 
-        // ปิด Collider เพื่อไม่ให้ผู้เล่นชน
         if (TryGetComponent(out Collider2D col)) col.enabled = false;
 
         StartCoroutine(DieVFXRoutine());
@@ -220,7 +209,6 @@ public class Mino_Boss : MonoBehaviour
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            // สั่นและกระพริบตามโค้ดเดิมของคุณ
             transform.position = startPos + (Vector3)Random.insideUnitCircle * 0.2f;
             if (sprite != null)
                 sprite.color = (elapsed % 0.1f > 0.05f) ? Color.white : originalColor;
@@ -232,7 +220,7 @@ public class Mino_Boss : MonoBehaviour
         {
             hitEffect.transform.parent = null;
             hitEffect.Play();
-            Destroy(hitEffect.gameObject, 2f); // ทำลาย Particle ทิ้งด้วยหลังจากเล่นจบ
+            Destroy(hitEffect.gameObject, 2f);  
         }
 
         Destroy(gameObject);

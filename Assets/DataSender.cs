@@ -4,8 +4,7 @@ using System.Collections;
 
 public class DataSender : MonoBehaviour
 {
-    // เปลี่ยนเป็น URL ของเว็บคุณ (เช่น https://yourdomain.com/update_score.php)
-    string url = "https://yourdomain.com/api/update_time.php";
+    string url = "https://godfall-server.vercel.app/api/score";
 
     public void SendCurrentTime(string playerName, float time)
     {
@@ -16,7 +15,7 @@ public class DataSender : MonoBehaviour
     {
         WWWForm form = new WWWForm();
         form.AddField("player_name", name);
-        form.AddField("elapsed_time", time.ToString("F2")); // ส่งเป็นทศนิยม 2 ตำแหน่ง
+        form.AddField("elapsed_time", time.ToString("F2")); 
 
         using (UnityWebRequest www = UnityWebRequest.Post(url, form))
         {

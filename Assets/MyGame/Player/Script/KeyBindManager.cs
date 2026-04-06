@@ -13,7 +13,7 @@ public class KeyBindManager : MonoBehaviour
     {
         public string actionName;
         public TMP_Text keyText;
-        public Button bindButton; // เพิ่มช่องสำหรับใส่ปุ่มกด (ถ้ามี)
+        public Button bindButton; 
     }
 
     public KeyUI[] keyConfigs;
@@ -21,7 +21,6 @@ public class KeyBindManager : MonoBehaviour
 
     void Awake()
     {
-        // 1. Singleton: เก็บตัวแรกที่สร้างไว้ ลบตัวที่สร้างใหม่ทิ้ง
         if (_instance == null)
         {
             _instance = this;
@@ -30,11 +29,9 @@ public class KeyBindManager : MonoBehaviour
         }
         else
         {
-            // 2. ก่อนลบตัวใหม่: "โอนถ่าย" ข้อมูล UI จากหน้าเมนูใหม่ไปให้ตัวเก่าที่รันข้ามฉากมา
             _instance.keyConfigs = this.keyConfigs;
             _instance.UpdateAllUI();
 
-            // 3. สำคัญมาก: ต้องแก้ Link ของปุ่มกด (OnClick) ใน Inspector ใหม่ด้วยถ้าคุณใช้ Button
             _instance.RebindButtonEvents();
 
             Destroy(gameObject);
@@ -42,7 +39,6 @@ public class KeyBindManager : MonoBehaviour
         }
     }
 
-    // ฟังก์ชันช่วยเชื่อมต่อ Event ของปุ่มใหม่เมื่อโหลด Scene
     void RebindButtonEvents()
     {
         foreach (var config in keyConfigs)
@@ -65,7 +61,6 @@ public class KeyBindManager : MonoBehaviour
         }
     }
 
-    // --- ส่วนที่เหลือ (StartWaitingForKey, BindNewKey, OnGUI) เหมือนเดิม ---
     public void StartWaitingForKey(string actionName)
     {
         currentWaitingAction = actionName;

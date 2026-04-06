@@ -26,9 +26,9 @@ public class BossController : MonoBehaviour
     [SerializeField] private GameObject barrier;
 
     [Header("Audio Settings")]
-    public AudioClip attackSwingSound; // เสียงตอนบอสเหวี่ยงอาวุธ
-    public AudioClip bossHurtSound;   // เสียงตอนบอสโดนตี
-    public AudioClip bossDieSound;    // เสียงตอนบอสตาย
+    public AudioClip attackSwingSound; 
+    public AudioClip bossHurtSound;   
+    public AudioClip bossDieSound;    
     private AudioSource audioSource;
 
     private Transform player;
@@ -55,7 +55,6 @@ public class BossController : MonoBehaviour
         GameObject p = GameObject.FindGameObjectWithTag("Player");
         if (p != null) player = p.transform;
 
-        // ตั้งค่าให้ Layer Enemy (7) เดินทะลุ Player (6) ได้ (แต่ Trigger ยังทำงาน)
         Physics2D.IgnoreLayerCollision(7, 6, true);
 
         audioSource = GetComponent<AudioSource>();
@@ -71,7 +70,6 @@ public class BossController : MonoBehaviour
 
         float distance = Vector2.Distance(transform.position, player.position);
 
-        // เช็คระยะจากตัวบอสถึง Player เทียบกับวงกลมแดง (attackRange)
         if (distance <= attackRange)
         {
             StartCoroutine(PerformAttack());
@@ -92,24 +90,20 @@ public class BossController : MonoBehaviour
             audioSource.PlayOneShot(attackSwingSound);
     }
 
-    // --- ระบบรับดาเมจและ Visual Effects ---
     public void TakeDamage(float amount)
     {
         if (isDead || isInvincible) return;
 
         health -= amount;
 
-        // 1. เล่น Particle (ตำแหน่งตามที่คุณจัดไว้ใน Scene)
         if (hitEffect != null)
         {
             hitEffect.Play();
         }
 
-        // 2. กระพริบเปลี่ยนสี
         StopCoroutine("FlashColorRoutine");
         StartCoroutine(FlashColorRoutine());
 
-        // 3. แรงกระแทกถอยหลัง
         ApplyKnockback();
 
         if (health <= 0)
@@ -118,7 +112,6 @@ public class BossController : MonoBehaviour
         }
         else
         {
-            // ถ้าไม่ได้โจมตีอยู่ ให้แสดงท่าโดนตี
             if (!isAttacking) anim.SetTrigger("TakeHit");
             StartCoroutine(BecomeInvincible());
         }
@@ -153,7 +146,6 @@ public class BossController : MonoBehaviour
 
     void StopKnockback() => isKnockback = false;
 
-    // --- ระบบโจมตี (เรียกจาก Animation Event) ---
     IEnumerator PerformAttack()
     {
         isAttacking = true;
@@ -163,18 +155,17 @@ public class BossController : MonoBehaviour
         rb.velocity = Vector2.zero;
         anim.SetTrigger("Attack");
 
-        yield return new WaitForSeconds(1.5f); // ปรับตามเวลาแอนิเมชันโจมตี
+        yield return new WaitForSeconds(1.5f);  
 
         isAttacking = false;
         anim.SetBool("isAttacking", false);
 
     }
 
-    public void BossHitPlayer() // ต้องตั้ง Animation Event ให้เรียกชื่อนี้
+    public void BossHitPlayer() 
     {
         if (isDead || bossAttackPoint == null) return;
 
-        // ตรวจสอบดาเมจเฉพาะในวงกลมสีเหลือง
         Collider2D hitPlayer = Physics2D.OverlapCircle(bossAttackPoint.position, attackAreaRadius, playerLayer);
 
         if (hitPlayer != null)
@@ -183,14 +174,12 @@ public class BossController : MonoBehaviour
         }
     }
 
-    // --- การเคลื่อนที่ ---
+
     void MoveTowardsPlayer()
     {
         anim.SetBool("isWalking", true);
         float dir = Mathf.Sign(player.position.x - transform.position.x);
         rb.velocity = new Vector2(dir * moveSpeed, rb.velocity.y);
-
-        // กลับด้าน Boss (จะทำให้ AttackPoint ที่เป็นลูกเหวี่ยงตามไปด้วย)
         transform.localScale = new Vector3(dir * Mathf.Abs(transform.localScale.x), transform.localScale.y, 1);
     }
 
@@ -200,7 +189,6 @@ public class BossController : MonoBehaviour
         rb.velocity = new Vector2(0, rb.velocity.y);
     }
 
-    // --- ระบบเดินชนแล้วเจ็บ ---
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (isDead) return;
@@ -209,40 +197,31 @@ public class BossController : MonoBehaviour
             collision.GetComponent<PlayerHealth>()?.TakeDamage((int)contactDamage);
         }
     }
-
-    // --- ระบบตายแล้วหายไป ---
     void Die()
     {
 
         if (barrier != null)
         {
             barrier.SetActive(false); 
-            // หรือถ้าอยากให้หายแค่ Collider แต่ Model ยังอยู่ ให้ใช้:
-            // barrier.GetComponent<Collider2D>().enabled = false;
         }
         isDead = true;
         anim.SetTrigger("Die");
         rb.velocity = Vector2.zero;
         rb.bodyType = RigidbodyType2D.Static;
 
-        // ปิด Collider ทันทีเพื่อให้เดินผ่านศพได้
         GetComponent<Collider2D>().enabled = false;
-
-        // ทำลาย Object หลังจากแอนิเมชันตายจบ (ปรับเวลาตามต้องการ)
         Destroy(gameObject, 2.5f);
         this.enabled = false;
     }
-
-    // --- ส่วนช่วยวาดระยะในหน้า Scene ---
     private void OnDrawGizmosSelected()
     {
         if (bossAttackPoint != null)
         {
-            Gizmos.color = Color.yellow; // วงกลมเหลือง = จุดเกิดดาเมจ
+            Gizmos.color = Color.yellow; 
             Gizmos.DrawWireSphere(bossAttackPoint.position, attackAreaRadius);
         }
 
-        Gizmos.color = Color.red; // วงกลมแดง = ระยะหยุดเดินเพื่อตี
+        Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, attackRange);
     }
 }
