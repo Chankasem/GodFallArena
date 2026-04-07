@@ -30,10 +30,9 @@ public class Boss_ThirdPhase : MonoBehaviour
     private bool isActing = false;
     private bool isDead = false;
 
-    // --- Optimization: Cache WaitForSeconds เพื่อลด Garbage Collector ---
     private WaitForSeconds flashWait;
     private WaitForSeconds actionWait;
-    private readonly Collider2D[] hitResults = new Collider2D[1]; // สำหรับ OverlapCircleNonAlloc
+    private readonly Collider2D[] hitResults = new Collider2D[1]; 
 
     [Header("Phase Settings")]
     public GameObject bossBarrier;
@@ -84,11 +83,9 @@ public class Boss_ThirdPhase : MonoBehaviour
     {
         isActing = true;
         anim.SetTrigger(triggerName);
-        yield return new WaitForSeconds(2.0f); // ปรับตามความยาว Animation จริง
+        yield return new WaitForSeconds(2.0f); 
         isActing = false;
     }
-
-    // --- [IMPORTANT] เรียกผ่าน Animation Event ---
 
     public void CastObstacle(int type)
     {
@@ -96,10 +93,9 @@ public class Boss_ThirdPhase : MonoBehaviour
 
         switch (type)
         {
-            case 1: // C1: Twin Explosive (ระเบิดคู่)
+            case 1: 
                 for (int i = 0; i < 2; i++)
                 {
-                    // สุ่มให้ลูกหนึ่งลงซ้าย อีกลูกลงขวาของเครื่องเล่น
                     float side = (i == 0) ? -4f : 4f;
                     Vector3 spawnPos = new Vector3(player.position.x + side, player.position.y + 10f, 0);
 
@@ -108,24 +104,24 @@ public class Boss_ThirdPhase : MonoBehaviour
                     {
                         obs.moveType = Obstacle.MoveType.Falling;
                         obs.speed = 10f;
-                        obs.explosionDelay = 0.25f; // ให้เวลาห่างก่อนระเบิด 1.5 วินาที
+                        obs.explosionDelay = 0.25f; 
                     }
                 }
                 break;
 
-            case 2: // C2: Phantom Stalker (ติดตาม)
-                    // เสกแค่ 1-2 ลูกแต่ฉลาด
+            case 2:
+                   
                 GameObject stalker = Instantiate(obstaclePrefab, spawnPoint.position, Quaternion.identity);
                 if (stalker.TryGetComponent(out Obstacle obs2))
                 {
                     obs2.moveType = Obstacle.MoveType.Homing;
-                    obs2.speed = 4f; // เดินช้าแต่เลี้ยวแม่น
+                    obs2.speed = 4f; 
                     obs2.rotateSpeed = 300f;
-                    obs2.lifetime = 1f; // อยู่นานขึ้น
+                    obs2.lifetime = 1f; 
                 }
                 break;
 
-            case 3: // C3: Spiral Outburst (กระจายวงกลม)
+            case 3: 
                 int count = 10;
                 for (int i = 0; i < count; i++)
                 {
@@ -136,19 +132,18 @@ public class Boss_ThirdPhase : MonoBehaviour
                     {
                         obs3.moveType = Obstacle.MoveType.SineWave;
                         obs3.speed = 6f;
-                        obs3.SetDirection(wave.transform.up); // พุ่งออกจากศูนย์กลาง
+                        obs3.SetDirection(wave.transform.up);
                     }
                 }
                 break;
         }
     }
 
-    // --- ท่าตีใกล้แบบเดิมที่คุณต้องการ (C_attack) ---
     public void DamagePlayer()
     {
         if (isDead) return;
 
-        // ใช้ NonAlloc เพื่อประสิทธิภาพสูงสุด ลดอาการกระตุก
+
         int numHits = Physics2D.OverlapCircleNonAlloc(bossAttackPoint.position, bossAttackRadius, hitResults, playerLayer);
 
         if (numHits > 0)
@@ -181,35 +176,32 @@ public class Boss_ThirdPhase : MonoBehaviour
 
     void Die()
     {
-        if (isDead) return; // ป้องกันการเรียกซ้ำ
+        if (isDead) return; 
         isDead = true;
 
-        StopAllCoroutines(); // หยุดการโจมตีทั้งหมดทันที
+        StopAllCoroutines(); 
         anim.SetTrigger("C_death");
 
-        // ปิด Barrier ทันทีที่บอสตาย
+ 
         if (bossBarrier != null) bossBarrier.SetActive(false);
 
-        // ปิด Collider ของบอสเพื่อไม่ให้ผู้เล่นชนศพ
         GetComponent<Collider2D>().enabled = false;
 
-        // ปรับ Rigidbody ให้หยุดนิ่ง
         if (TryGetComponent(out Rigidbody2D rb))
         {
             rb.velocity = Vector2.zero;
             rb.bodyType = RigidbodyType2D.Static;
         }
 
-        // เริ่มนับเวลาถอยหลังเพื่อลบบอสออกจากฉาก
+
         StartCoroutine(DestroyAfterDeath());
     }
 
     IEnumerator DestroyAfterDeath()
     {
-        // รอตามเวลาความยาวของแอนิเมชันตาย
+
         yield return new WaitForSeconds(deathDelay);
 
-        // (Option) ถ้าอยากให้ค่อยๆ จางหายไปก่อน Destroy สามารถใส่โค้ด Fade ตรงนี้ได้
 
         Destroy(gameObject);
     }

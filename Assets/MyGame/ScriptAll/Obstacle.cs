@@ -9,11 +9,11 @@ public class Obstacle : MonoBehaviour
     [Header("Settings")]
     public float speed = 5f;
     public float lifetime = 5f;
-    public float explosionDelay = 1.5f;// เวลา "ห่าง" ก่อนระเบิด
+    public float explosionDelay = 1.5f;
     public float rotateSpeed = 250f;
 
     [Header("VFX")]
-    public GameObject explosionEffectPrefab; // ลาก Prefab เอฟเฟคระเบิดมาใส่ที่นี่
+    public GameObject explosionEffectPrefab; 
 
     private Rigidbody2D rb;
     private SpriteRenderer sr;
@@ -49,7 +49,7 @@ public class Obstacle : MonoBehaviour
                 rb.velocity = Vector2.down * speed;
                 break;
 
-            case MoveType.Homing: // ท่า C2: เลี้ยวตามผู้เล่น
+            case MoveType.Homing: 
                 Vector2 direction = (Vector2)player.position - rb.position;
                 direction.Normalize();
                 float rotateAmount = Vector3.Cross(direction, transform.up).z;
@@ -57,17 +57,16 @@ public class Obstacle : MonoBehaviour
                 rb.velocity = transform.up * speed;
                 break;
 
-            case MoveType.SineWave: // ท่า C3: พุ่งเป็นคลื่น
-                // ใช้ค่าที่สุ่มมาตอนเริ่ม (spawnTime) เพื่อให้คลื่นแต่ละลูกไม่ซ้อนกัน
+            case MoveType.SineWave: 
                 float wave = Mathf.Sin((Time.time - 0) * 10f) * 2.5f;
                 rb.velocity = (moveDir * speed) + (Vector2)(transform.right * wave);
                 break;
 
-            case MoveType.Shrapnel: // เศษระเบิดจาก C1
+            case MoveType.Shrapnel: 
                 rb.velocity = moveDir * speed;
                 break;
 
-            case MoveType.Stationary: // หยุดนิ่งรอระเบิด
+            case MoveType.Stationary: 
                 rb.velocity = Vector2.zero;
                 rb.angularVelocity = 0;
                 break;
@@ -88,25 +87,22 @@ public class Obstacle : MonoBehaviour
     {
         moveType = MoveType.Stationary;
 
-        // 1. จังหวะรอระเบิด (เตือนผู้เล่น)
         float timer = 0;
         while (timer < explosionDelay)
         {
-            if (sr != null) // กะพริบเร็วขึ้นเรื่อยๆ ตามเวลาที่เหลือ
+            if (sr != null) 
                 sr.color = (Mathf.Round(Time.time * 10f) % 2 == 0) ? Color.red : Color.white;
 
             timer += Time.deltaTime;
             yield return null;
         }
 
-        // 2. ปล่อยเอฟเฟคระเบิด (VFX)
         if (explosionEffectPrefab != null)
         {
             GameObject fx = Instantiate(explosionEffectPrefab, transform.position, Quaternion.identity);
-            Destroy(fx, 1f); // ทำลายเอฟเฟคทิ้งหลัง 1 วิ
+            Destroy(fx, 1f); 
         }
 
-        // 3. กระจายกระสุนลูกหลง (Shrapnel)
         for (int i = 0; i < 8; i++)
         {
             float angle = i * 45f;

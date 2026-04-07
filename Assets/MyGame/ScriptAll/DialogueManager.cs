@@ -17,17 +17,14 @@ public class DialogueManager : MonoBehaviour
     void Awake()
     {
         sentences = new Queue<string>();
-        dialoguePanel.SetActive(false); // ปิดหน้าต่างพูดไว้ก่อน
+        dialoguePanel.SetActive(false); 
 
-        // หา Object ที่ชื่อ fadePanel แล้วสั่งเล่น Animation
-        GameObject fadeObj = GameObject.Find("fadePanel"); // เปลี่ยนชื่อให้ตรงกับใน Hierarchy
+        GameObject fadeObj = GameObject.Find("fadePanel"); 
         if (fadeObj != null)
         {
             Animator fadeAnim = fadeObj.GetComponent<Animator>();
             if (fadeAnim != null)
             {
-                // สั่งให้เล่น Animation สว่างขึ้น
-                // อย่าลืมตั้งค่า Animator ของ fadePanel ให้ Update Mode เป็น "Unscaled Time"
                 fadeAnim.updateMode = AnimatorUpdateMode.UnscaledTime;
                 fadeAnim.Play("SceneFadeIn");
             }
@@ -37,8 +34,8 @@ public class DialogueManager : MonoBehaviour
     public void StartDialogue(string[] lines)
     {
         isTalking = true;
-        dialoguePanel.SetActive(true); // เปิดเฉพาะตอนเริ่มคุย
-        Time.timeScale = 0f; // หยุดเวลาเกม
+        dialoguePanel.SetActive(true); 
+        Time.timeScale = 0f; 
 
         sentences.Clear();
         foreach (string line in lines)
@@ -77,9 +74,6 @@ public class DialogueManager : MonoBehaviour
         {
             dialogueText.text += letter;
 
-            // --- แก้ไขตรงนี้ ---
-            // ต้องใช้ WaitForSecondsRealtime เพราะเราตั้ง Time.timeScale = 0
-            // ถ้าใช้ WaitForSeconds เฉยๆ ตัวหนังสือจะไม่วิ่งครับ
             yield return new WaitForSecondsRealtime(typingSpeed);
         }
         isTyping = false;
@@ -88,9 +82,9 @@ public class DialogueManager : MonoBehaviour
     void EndDialogue()
     {
         isTalking = false;
-        Time.timeScale = 1f; // กลับมาเดินเวลาปกติ
+        Time.timeScale = 1f; 
 
-        dialoguePanel.SetActive(false); // ปิดหน้าต่างคุย
+        dialoguePanel.SetActive(false);
         dialogueText.text = "";
 
         PlayerController player = FindObjectOfType<PlayerController>();

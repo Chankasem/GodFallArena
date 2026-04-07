@@ -51,11 +51,11 @@ public class ScoreSubmitter : MonoBehaviour
 
             if (www.result != UnityWebRequest.Result.Success)
             {
-                Debug.LogError("❌ ส่งข้อมูลไม่สำเร็จ: " + www.error);
+                Debug.LogError("ส่งข้อมูลไม่สำเร็จ: " + www.error);
             }
             else
             {
-                Debug.Log("✅ ส่งคะแนนสำเร็จ! ตอบกลับ: " + www.downloadHandler.text);
+                Debug.Log("ส่งคะแนนสำเร็จ! ตอบกลับ: " + www.downloadHandler.text);
             }
         }
     }

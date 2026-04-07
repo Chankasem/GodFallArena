@@ -8,21 +8,20 @@ public class GameOverManager : MonoBehaviour
     public void SetupGameOver()
     {
         gameOverUI.SetActive(true);
-        Time.timeScale = 0f; // หยุดเกม
-        Cursor.lockState = CursorLockMode.None; // ปลดล็อกเมาส์ให้กดปุ่มได้
+        Time.timeScale = 0f; 
+        Cursor.lockState = CursorLockMode.None; 
         Cursor.visible = true;
     }
 
     public void RestartGame()
     {
         Time.timeScale = 1f;
-        // โหลดฉากปัจจุบันซ้ำ
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     public void GoToMenu()
     {
         Time.timeScale = 1f;
-        SceneManager.LoadScene("MainMenu"); // เปลี่ยนเป็นชื่อฉากเมนูของคุณ
+        SceneManager.LoadScene("MainMenu"); 
     }
 }
